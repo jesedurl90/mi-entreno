@@ -177,5 +177,49 @@ function render(){
 }
 render();
 </script>
+<script>
+let qtxt='',lastC='';
+function addMine(){(S.mine||[]).forEach(x=>{
+ if(x.met){CARDIO[x.n]=x.met;return}
+ EX[x.g]=EX[x.g]||[];
+ if(!EX[x.g].includes(x.n))EX[x.g].push(x.n);
+})}
+function keep(name,group,met){
+ addMine();
+ const all=[...Object.values(EX).flat(),...Object.keys(CARDIO),...S.custom];
+ const found=all.find(a=>a.toLowerCase()===name.toLowerCase());
+ if(found){name=found;met=CARDIO[found]}
+ else{S.mine=S.mine||[];S.mine.push({n:name,g:group,met});addMine()}
+ if(met){mode='cardio';lastC=name}else{mode='fuerza';ex=name}
+ qtxt='';save();render();toast('Listo: '+name);
+}
+function typed(){
+ qtxt=document.querySelector('#qex').value.trim();
+ if(!qtxt)toast('Escribe el ejercicio');
+ return qtxt;
+}
+function asIs(){
+ if(typed())keep(qtxt,'Otros',mode==='cardio'?6:0);
+}
+function findAI(){
+ if(!typed())return;
+ run(async()=>{
+  const groups=[...new Set([...Object.keys(EX),'Otros'])];
+  const o=JSON.parse(await ai('Identifica este ejercicio: "'+qtxt+'". Responde solo JSON: {"name":"nombre corto en español","cardio":false,"group":"uno de: '+groups.join(', ')+'","met":6}. met es el gasto aproximado si es cardio. Si no es un ejercicio, name vacío.',null,true));
+  if(!o.name)return toast('No lo reconocí. Descríbelo mejor.');
+  const met=o.cardio?Math.min(15,Math.max(2,Number(o.met)||6)):0;
+  keep(String(o.name),groups.includes(o.group)?o.group:'Otros',met);
+ });
+}
+const oldView=V.entreno;
+V.entreno=()=>{
+ addMine();
+ let h=oldView().replace('<button onclick="newEx()">Crear otro ejercicio</button>','');
+ if(lastC)h=h.replace('<option value="'+esc(lastC)+'" ','<option selected value="'+esc(lastC)+'" ');
+ const box='<div class="card"><label>¿No está en la lista? Escríbelo<input id="qex" value="'+esc(qtxt)+'" placeholder="Ej: curl predicador"></label><button class="p full" onclick="findAI()">'+(busy?'Buscando…':'Buscar con IA')+'</button><button class="full" onclick="asIs()">Guardar como lo escribí</button></div>';
+ return h.replace('<div class="card">',box+'<div class="card">');
+};
+render();
+</script>
 </body>
 </html>
