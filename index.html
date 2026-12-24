@@ -42,7 +42,7 @@ nav .on{color:var(--ac);background:var(--soft)}
 <main id="app"></main><nav id="nav"></nav><div id="toast" role="status"></div><section id="report"></section>
 <script>
 const $=q=>document.querySelector(q),N=v=>Number(v)||0,R=(v,d=0)=>+N(v).toFixed(d);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ds=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const shift=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return ds(d)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
